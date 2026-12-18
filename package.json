@@ -1,0 +1,5 @@
+{
+  "name": "hf-cotacoes-api",
+  "private": true,
+  "engines": { "node": ">=18" }
+}
