@@ -162,7 +162,7 @@ async function cotacoesDaCultura(noticia) {
   const html = await buscarPagina(noticia.caminho);
   const corpo = texto(html);
   const { valores, variacoes } = extrairCotacoes(corpo);
-  return {
+  const resultado = {
     cultura: noticia.cultura,
     cultura_slug: noticia.cultura_slug,
     data_noticia: noticia.data,
@@ -172,6 +172,20 @@ async function cotacoesDaCultura(noticia) {
     cotacoes: valores,
     variacoes,
   };
+  // Artigo sem preco em R$/US$ no texto (ex.: materia de exportacao):
+  // nao devolve cotacoes vazias sem explicacao — anexa a referencia
+  // datada da tabela HF/Cepea da mesma cultura, marcada como referencia.
+  if (!valores.length) {
+    const nome = noticia.cultura.toLowerCase();
+    const ref = TABELA_REFERENCIA.itens.filter((i) => i.cultura.toLowerCase().startsWith(nome));
+    if (ref.length) {
+      resultado.referencia_tabela = ref;
+      resultado.aviso = 'Artigo mais recente sem preco no texto; valores abaixo sao a ultima referencia datada da tabela HF/Cepea, nao cotacao ao vivo.';
+    } else {
+      resultado.aviso = 'Artigo mais recente sem preco no texto e sem referencia dessa cultura na tabela HF/Cepea.';
+    }
+  }
+  return resultado;
 }
 
 function json(res, status, obj) {
